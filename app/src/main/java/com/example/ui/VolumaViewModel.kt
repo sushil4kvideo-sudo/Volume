@@ -114,6 +114,11 @@ class VolumaViewModel(application: Application) : AndroidViewModel(application) 
         cameraEngine.setAudioPermission(granted)
     }
 
+    /** Re-scan Camera2 only after the runtime camera permission becomes available. */
+    fun refreshHardwareProfile() {
+        cameraEngine.probeHardware()
+    }
+
     fun startCamera(surface: Surface, width: Int, height: Int) {
         cameraEngine.updateParams(_params.value)
         cameraEngine.start(surface, width, height)
