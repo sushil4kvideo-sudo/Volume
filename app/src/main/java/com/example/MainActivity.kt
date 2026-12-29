@@ -78,6 +78,14 @@ class MainActivity : ComponentActivity() {
                     vm.updateAudioPermission(hasAudioPermission)
                 }
 
+                // The first ViewModel probe can happen before CAMERA permission is granted.
+                // Re-run it as soon as permission is available, including on fresh installs.
+                LaunchedEffect(hasCameraPermission) {
+                    if (hasCameraPermission) {
+                        vm.refreshHardwareProfile()
+                    }
+                }
+
                 when (currentScreen) {
                     AppScreen.CAPTURE -> CaptureScreen(
                         hasCameraPermission = hasCameraPermission,
