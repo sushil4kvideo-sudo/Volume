@@ -1,7 +1,9 @@
 package com.example.pipeline
 
+import android.Manifest
 import android.annotation.SuppressLint
 import android.content.Context
+import android.content.pm.PackageManager
 import android.graphics.SurfaceTexture
 import android.hardware.Sensor
 import android.hardware.SensorEvent
@@ -28,6 +30,7 @@ import android.util.Range
 import android.util.Size
 import android.view.Display
 import android.view.Surface
+import androidx.core.content.ContextCompat
 import com.example.model.FrameTelemetry
 import com.example.model.HardwareProfile
 import com.example.model.LensInfo
@@ -147,12 +150,31 @@ class VolumaCameraEngine(
     }
 
     fun probeHardware() {
+        // Do not query CameraManager before the runtime CAMERA permission is granted.
+        // The ViewModel is created before the permission dialog on a fresh install.
+        if (ContextCompat.checkSelfPermission(context, Manifest.permission.CAMERA) !=
+            PackageManager.PERMISSION_GRANTED
+        ) {
+            Log.d(TAG, "Camera hardware probe deferred until CAMERA permission is granted")
+            return
+        }
+
+        val cameraIds = try {
+            cameraManager.cameraIdList
+        } catch (t: Throwable) {
+            Log.e(TAG, "Unable to enumerate Camera2 camera IDs", t)
+            _cameraState.value = CameraEngineState.Error(
+                "Camera hardware scan failed: ${t.message ?: t.javaClass.simpleName}"
+            )
+            return
+        }
+
         val lenses = mutableListOf<LensInfo>()
-        try {
-            val ids = cameraManager.cameraIdList
-            for (id in ids) {
+        cameraIds.forEach { id ->
+            // A single broken/unsupported camera entry must not hide the remaining sensors.
+            try {
                 val chars = cameraManager.getCameraCharacteristics(id)
-                val facing = chars.get(CameraCharacteristics.LENS_FACING) ?: continue
+                val facing = chars.get(CameraCharacteristics.LENS_FACING)
                 val isFront = facing == CameraCharacteristics.LENS_FACING_FRONT
                 val focalLengths = chars.get(CameraCharacteristics.LENS_INFO_AVAILABLE_FOCAL_LENGTHS)
                 val focalMm = focalLengths?.firstOrNull() ?: 4.2f
@@ -177,12 +199,19 @@ class VolumaCameraEngine(
                     hasOis = hasOis,
                     hasManualFocus = minFocus > 0f
                 )
+            } catch (t: Throwable) {
+                Log.w(TAG, "Skipping unreadable camera ID $id: ${t.message}", t)
             }
-        } catch (t: Throwable) {
-            Log.w(TAG, "Hardware probe error: ${t.message}")
         }
 
         val sorted = lenses.sortedWith(compareBy<LensInfo> { it.isFront }.thenBy { it.focalLengthMm })
+        // Publish the full detection result even when no preferred rear lens exists.
+        _hardwareProfile.value = _hardwareProfile.value.copy(
+            availableLenses = sorted,
+            supportsHevcEncoder = VideoAudioEncoder.supportsHevc(),
+            thermalStatus = readThermalLabel()
+        )
+
         val chosen = if (activeCameraId.isNotEmpty() && sorted.any { it.cameraId == activeCameraId }) {
             sorted.first { it.cameraId == activeCameraId }
         } else {
@@ -195,11 +224,8 @@ class VolumaCameraEngine(
             activeCameraId = chosen.cameraId
             updateProfileForCamera(chosen.cameraId, sorted)
         } else {
+            activeCameraId = ""
             _cameraState.value = CameraEngineState.Unavailable
-            _hardwareProfile.value = _hardwareProfile.value.copy(
-                supportsHevcEncoder = VideoAudioEncoder.supportsHevc(),
-                thermalStatus = readThermalLabel()
-            )
         }
     }
 
