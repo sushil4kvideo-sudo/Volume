@@ -1,0 +1,6 @@
+{
+  "name": "Voluma",
+  "description": "Real-time computational video camera powered by the 8-stage VDIA OpenGL ES 3.0 imaging pipeline with zero-flatness Perceptual Dimension Rendering.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

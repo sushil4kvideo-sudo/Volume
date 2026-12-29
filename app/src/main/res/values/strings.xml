@@ -1,0 +1,35 @@
+<resources>
+    <string name="app_name">Voluma</string>
+    <string name="nav_capture">Capture</string>
+    <string name="nav_engine">Pipeline</string>
+    <string name="nav_takes">Takes</string>
+
+    <string name="perm_camera_title">Optical Pipeline Ready</string>
+    <string name="perm_camera_body">Grant camera and microphone access to stream real sensor frames through the 8-stage VDIA OpenGL ES 3.0 video engine.</string>
+    <string name="perm_camera_grant">Enable Camera &amp; Audio</string>
+    <string name="perm_camera_audio_hint">Microphone access records synchronized AAC audio alongside encoded video.</string>
+    <string name="camera_unavailable_title">No Video Sensor Detected</string>
+    <string name="camera_unavailable_body">Camera2 reported no accessible video camera on this device. Connect a camera sensor and retry.</string>
+    <string name="camera_retry">Retry Sensor</string>
+
+    <string name="rec_start">Start video recording</string>
+    <string name="rec_stop">Stop video recording</string>
+    <string name="lens_switch">Switch camera lens</string>
+    <string name="ae_lock">Lock exposure and white balance</string>
+    <string name="ae_locked">Exposure and white balance locked</string>
+    <string name="histogram_toggle">Toggle luminance telemetry scope</string>
+    <string name="engine_rack_open">Open VDIA pipeline controls</string>
+    <string name="takes_open">Open recorded video takes</string>
+    <string name="split_handle_desc">Drag to compare raw sensor against VDIA output</string>
+
+    <string name="takes_empty_title">No Takes Recorded Yet</string>
+    <string name="takes_empty_body">Videos encoded through the live VDIA pipeline appear here with frame telemetry, contrast ratio, and playback.</string>
+    <string name="takes_back_to_capture">Return to Capture</string>
+    <string name="take_play">Play video</string>
+    <string name="take_share">Share video</string>
+    <string name="take_delete">Delete video</string>
+    <string name="take_close">Close player</string>
+
+    <string name="validation_capture_sample">Log Live Frame Telemetry</string>
+    <string name="validation_reset">Reset Validation Log</string>
+</resources>
